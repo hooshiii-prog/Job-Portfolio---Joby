@@ -1,6 +1,7 @@
 # For Render.com (free web service). Put this file in the project root.
-FROM php:8.3-apache
-RUN apt-get update && apt-get install -y git unzip libzip-dev && docker-php-ext-install zip \
+# Use the same PHP version as on your computer (run: php -v). Change 8.4 below if yours differs, e.g. 8.3 or 8.5.
+FROM php:8.4-apache
+RUN apt-get update && apt-get install -y git unzip libzip-dev libicu-dev && docker-php-ext-install zip intl bcmath \
  && a2enmod rewrite && rm -rf /var/lib/apt/lists/*
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf \
