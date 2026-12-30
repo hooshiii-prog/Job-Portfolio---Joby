@@ -1,17 +1,25 @@
 @php
   $fam = fn($n) => 'family=' . str_replace(' ', '+', $n) . ':wght@400;700';
   $fontUrl = 'https://fonts.googleapis.com/css2?' . $fam($p['fonts']['heading']) . '&' . $fam($p['fonts']['body']) . '&display=swap';
+  $isSet = fn ($u) => !empty($u) && !str_contains($u, 'YOUR-');
+  $linksOf = function ($pr) use ($isSet) {
+      $out = [];
+      if ($isSet($pr['github'] ?? null)) { $out[] = ['GitHub repo', $pr['github']]; }
+      return array_merge($out, $pr['links'] ?? []);
+  };
+  $resumeOk = !empty($p['resume']) && is_file(public_path($p['resume']));
+  $resumeName = \Illuminate\Support\Str::slug($p['name']) . '-resume.pdf';
   $logo = fn ($t) => isset($t['devicon'])
-      ? 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/' . $t['devicon'] . '/' . $t['devicon'] . '-original.svg'
+      ? 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/' . $t['devicon'] . '/' . $t['devicon'] . '-' . ($t['variant'] ?? 'original') . '.svg'
       : 'https://cdn.jsdelivr.net/npm/simple-icons@15.0.0/icons/' . $t['simple'] . '.svg';
   $labels = ['web' => 'Web app', 'mobile' => 'Mobile app', 'desktop' => 'Desktop app'];
-  $popup = collect($p['projects'])->map(function ($pr) use ($labels) {
+  $popup = collect($p['projects'])->map(function ($pr) use ($labels, $linksOf) {
       $shots = collect($pr['gallery'] ?? [])->filter(fn ($g) => file_exists(public_path($g[0])))
           ->map(fn ($g) => ['src' => asset($g[0]), 'caption' => $g[1] ?? ''])->values();
       return [
           'title' => $pr['title'], 'type' => $labels[$pr['type'] ?? 'web'] ?? 'Project', 'status' => $pr['status'] ?? null,
           'description' => $pr['description'], 'features' => $pr['features'] ?? [], 'stack' => $pr['stack'],
-          'links' => $pr['links'] ?? [], 'shots' => $shots,
+          'links' => $linksOf($pr), 'shots' => $shots,
       ];
   })->values();
 @endphp
@@ -180,7 +188,13 @@ html.modal-open{overflow:hidden}
   .pm-cap{font-size:1.2rem}
   .pm-thumbs button{width:7rem}
   .pm-nav{width:3rem;height:3rem;font-size:2rem}
-  .pm-close{width:3.2rem;height:3.2rem;font-size:2rem}
+  .pm-close,.rm-close{width:3.2rem;height:3.2rem;font-size:2rem}
+  .rm-bar h3{font-size:1.9rem}
+  .rm-bar .btn.sm{font-size:1.3rem;padding:.7rem 1.2rem}
+  .rm-body{height:70vh}
+  .cat{font-size:1.7rem}
+  .social .btn{font-size:1.35rem}
+  #rmodal{width:96vw}
 }
 
 /* contact: underline fields */
@@ -197,6 +211,27 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #000 inset;-webkit-text-fi
 .hp{position:absolute;left:-9999px}
 
 @media (pointer:coarse){.field input,.field textarea{font-size:max(1.15rem,16px)}}
+
+/* technical skills groups */
+.group+.group{margin-top:2.6rem}
+.cat{font-size:1.35rem;margin:0 0 1rem;color:#d4d4d4;letter-spacing:.02em}
+.chip-text{font-family:var(--font-head);font-size:1.15rem;color:#000;letter-spacing:.02em}
+.ok.fail{border-color:#ff8a8a;color:#ffb3b3}
+.social{margin-top:2.6rem}
+.social .links{margin-top:.8rem;gap:.8rem}
+.social .btn{display:inline-flex;align-items:center;gap:.6rem}
+.chip.sm{width:1.9rem;height:1.9rem;padding:.28rem;border-radius:.45rem;animation:none}
+
+/* resume viewer */
+#rmodal{width:min(62rem,94vw)}
+.rm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;padding:1rem 1.3rem;border-bottom:1px solid #333}
+.rm-bar h3{font-size:1.5rem}
+.rm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.rm-close{width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid #fff;background:#000;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;transition:background .2s,color .2s,transform .25s}
+.rm-close:hover{background:#fff;color:#000;transform:rotate(90deg)}
+.rm-body{height:74vh;background:#111}
+.rm-body object{display:block;width:100%;height:100%}
+.rm-fallback{padding:1.5rem;color:var(--muted)}
 
 /* back to top */
 .to-top{position:fixed;right:1.25rem;bottom:1.25rem;width:max(3.2rem,44px);height:max(3.2rem,44px);border-radius:50%;border:1.5px solid #fff;background:#fff;color:#000;cursor:pointer;display:grid;place-items:center;opacity:0;visibility:hidden;transform:scale(.3);transition:opacity .35s ease,transform .55s cubic-bezier(.34,1.56,.64,1),visibility .35s,background .2s,color .2s;z-index:40}
@@ -237,7 +272,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
       <h1 class="reveal left">{{ $p['name'] }}</h1>
       <p class="role reveal" style="--d:150ms">{{ $p['title'] }}</p>
       <p class="tag reveal" style="--d:250ms">{{ $p['tagline'] }}</p>
-      <div class="reveal" style="--d:350ms"><a class="btn" href="#projects">See my projects</a> <a class="btn ghost" href="#contact">Hire me</a></div>
+      <div class="reveal" style="--d:350ms"><a class="btn" href="#projects">See my projects</a> <a class="btn ghost" href="#contact">Hire me</a>
+        @if ($resumeOk)<button type="button" class="btn ghost" id="resumeBtn">Download Resume</button>
+        @elseif (app()->environment('local'))<span class="btn ghost" style="opacity:.45;cursor:default">Resume not found: public/{{ $p['resume'] ?? 'resume/resume.pdf' }}</span>@endif</div>
     </div>
     @if (!empty($p['photo']) && file_exists(public_path($p['photo'])))
       <figure class="hero-photo reveal right" style="--d:200ms"><div class="par" data-par="0.12" data-max="50"><img src="{{ asset($p['photo']) }}" alt="Photo of {{ $p['name'] }}"></div></figure>
@@ -251,40 +288,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
     <p class="about reveal" style="--d:100ms">{{ $p['about'] }}</p>
   </div></section>
 
-  <section id="skills"><div class="wrap">
-    <p class="eyebrow reveal">02</p><h2 class="reveal">Programming languages</h2>
-    <div class="skills">
-      @foreach ($p['skills'] as $s)
-        <div class="skill reveal zoom" style="--w:{{ $s['level'] }}%;--d:{{ ($loop->index % 3) * 100 }}ms;--i:{{ $loop->index }}" data-level="{{ $s['level'] }}">
-          <div class="icons" data-par="-0.04" data-max="10">@foreach ($s['icons'] as $ic)<span class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/{{ $ic }}/{{ $ic }}-original.svg" alt="" loading="lazy"></span>@endforeach</div>
-          <h3>{{ $s['name'] }}</h3>
-          <div class="pct"><span class="num">0</span>%</div>
-          <div class="track" role="progressbar" aria-label="{{ $s['name'] }} mastery" aria-valuenow="{{ $s['level'] }}" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
-        </div>
-      @endforeach
-    </div>
-  </div></section>
-
-  <section id="tools"><div class="wrap">
-    <p class="eyebrow reveal">03</p><h2 class="reveal">Tools</h2>
-    <div class="tools">
-      @foreach ($p['tools'] ?? [] as $t)
-        <div class="tool reveal zoom" style="--d:{{ ($loop->index % 5) * 80 }}ms;--i:{{ $loop->index }}"><span class="chip"><img src="{{ $logo($t) }}" alt="" loading="lazy"></span><span class="name">{{ $t['name'] }}</span></div>
-      @endforeach
-    </div>
-    @if (!empty($p['ai_tools']))
-      <h3 class="subhead reveal">AI tools I work with</h3>
-      <p class="ai-note reveal">{{ $p['ai_note'] ?? '' }}</p>
-      <div class="tools">
-        @foreach ($p['ai_tools'] as $t)
-          <div class="tool reveal zoom" style="--d:{{ ($loop->index % 5) * 80 }}ms;--i:{{ $loop->index }}"><span class="chip"><img src="{{ $logo($t) }}" alt="" loading="lazy"></span><span class="name">{{ $t['name'] }}</span></div>
-        @endforeach
-      </div>
-    @endif
-  </div></section>
-
   <section id="projects"><div class="wrap">
-    <p class="eyebrow reveal">04</p><h2 class="reveal">Projects</h2>
+    <p class="eyebrow reveal">02</p><h2 class="reveal">Projects</h2>
     <div class="projects">
       @foreach ($p['projects'] as $pr)
         @php $has = !empty($pr['image']) && file_exists(public_path($pr['image'])); $type = $pr['type'] ?? 'web'; @endphp
@@ -306,7 +311,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
             <ul class="tags">@foreach ($pr['stack'] as $t)<li>{{ $t }}</li>@endforeach</ul>
             <div class="links">
               <button type="button" class="btn sm" data-open="{{ $loop->index }}">View details</button>
-              @foreach ($pr['links'] as $l)<a class="btn sm ghost" href="{{ $l[1] }}" target="_blank" rel="noopener">{{ $l[0] }}</a>@endforeach
+              @if (!$isSet($pr['github'] ?? null) && app()->environment('local'))<span class="btn sm ghost" style="opacity:.45;cursor:default">GitHub link not set</span>@endif
+              @foreach ($linksOf($pr) as $l)<a class="btn sm ghost" href="{{ $l[1] }}" target="_blank" rel="noopener">{{ $l[0] }}</a>@endforeach
             </div>
           </div>
         </article>
@@ -314,9 +320,37 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
     </div>
   </div></section>
 
+  <section id="skills"><div class="wrap">
+    <p class="eyebrow reveal">03</p><h2 class="reveal">Technical Skills &amp; Tools</h2>
+    @foreach ($p['skill_groups'] ?? [] as $g)
+      <div class="group">
+        <h3 class="cat reveal">{{ $g['name'] }}</h3>
+        <div class="tools">
+          @foreach ($g['items'] as $t)
+            <div class="tool reveal zoom" style="--d:{{ ($loop->index % 5) * 80 }}ms;--i:{{ $loop->index }}"><span class="chip">@if (isset($t['text']))<b class="chip-text">{{ $t['text'] }}</b>@else<img src="{{ $logo($t) }}" alt="" loading="lazy">@endif</span><span class="name">{{ $t['name'] }}</span></div>
+          @endforeach
+        </div>
+      </div>
+    @endforeach
+    @if (!empty($p['ai_tools']))
+      <h3 class="subhead reveal">AI tools I work with</h3>
+      <p class="ai-note reveal">{{ $p['ai_note'] ?? '' }}</p>
+      <div class="tools">
+        @foreach ($p['ai_tools'] as $t)
+          <div class="tool reveal zoom" style="--d:{{ ($loop->index % 5) * 80 }}ms;--i:{{ $loop->index }}"><span class="chip"><img src="{{ $logo($t) }}" alt="" loading="lazy"></span><span class="name">{{ $t['name'] }}</span></div>
+        @endforeach
+      </div>
+    @endif
+  </div></section>
+
+
+
+
+
   <section id="contact"><div class="wrap">
-    <p class="eyebrow reveal">05</p><h2 class="reveal">Contact me</h2>
+    <p class="eyebrow reveal">04</p><h2 class="reveal">Contact me</h2>
     @if (session('sent'))<div class="ok" role="status">{{ session('sent') }}</div>@endif
+    @if (session('failed'))<div class="ok fail" role="alert">{{ session('failed') }}</div>@endif
     <form method="POST" action="{{ route('contact') }}">
       @csrf
       <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -328,6 +362,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
       <div class="field reveal" style="--d:220ms"><label for="message">Message</label><textarea id="message" name="message" required>{{ old('message') }}</textarea>@error('message')<span class="err">{{ $message }}</span>@enderror</div>
       <div class="reveal" style="--d:320ms"><button class="btn" type="submit">Send message</button></div>
     </form>
+    @if ($isSet($p['github'] ?? null) || $isSet($p['linkedin'] ?? null))
+      <div class="social reveal">
+        <p class="eyebrow">OTHER WAYS TO REACH ME</p>
+        <div class="links">
+          @if ($isSet($p['github'] ?? null))<a class="btn ghost" href="{{ $p['github'] }}" target="_blank" rel="noopener"><span class="chip sm"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/github/github-original.svg" alt=""></span>GitHub</a>@endif
+          @if ($isSet($p['linkedin'] ?? null))<a class="btn ghost" href="{{ $p['linkedin'] }}" target="_blank" rel="noopener"><span class="chip sm"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/linkedin/linkedin-original.svg" alt=""></span>LinkedIn</a>@endif
+        </div>
+      </div>
+    @endif
   </div></section>
 </main>
 
@@ -336,6 +379,21 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem
   <span>{{ $p['footer']['right'] }}</span>
 </div></footer>
 
+@if ($resumeOk)
+<dialog id="rmodal" aria-labelledby="rm-title">
+  <div class="rm-bar">
+    <h3 id="rm-title">Resume</h3>
+    <div class="rm-actions">
+      <a class="btn sm" href="{{ asset($p['resume']) }}" download="{{ $resumeName }}">Download</a>
+      <a class="btn sm ghost" href="{{ asset($p['resume']) }}" target="_blank" rel="noopener">Open in new tab</a>
+      <button type="button" class="rm-close" id="rmClose" aria-label="Close">&times;</button>
+    </div>
+  </div>
+  <div class="rm-body">
+    <object id="rmObj" type="application/pdf" data-src="{{ asset($p['resume']) }}#view=FitH"><p class="rm-fallback">Your browser can't preview PDFs here. Use the Download or Open in new tab buttons above.</p></object>
+  </div>
+</dialog>
+@endif
 <dialog id="pmodal" aria-labelledby="pm-title">
   <button type="button" class="pm-close" id="pmClose" aria-label="Close">&times;</button>
   <div class="pm-grid">
@@ -468,6 +526,19 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });     
 dlg.addEventListener('close', () => { document.documentElement.classList.remove('modal-open'); opener && opener.focus && opener.focus(); });
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') showShot(cur - 1); if (e.key === 'ArrowRight') showShot(cur + 1); });
 
+// Resume viewer
+const rm = document.getElementById('rmodal');
+if (rm) {
+  const obj = document.getElementById('rmObj');
+  document.getElementById('resumeBtn').addEventListener('click', () => {
+    if (!obj.getAttribute('data')) obj.setAttribute('data', obj.dataset.src);
+    document.documentElement.classList.add('modal-open'); rm.showModal();
+  });
+  document.getElementById('rmClose').onclick = () => rm.close();
+  rm.addEventListener('click', e => { if (e.target === rm) rm.close(); });
+  rm.addEventListener('close', () => document.documentElement.classList.remove('modal-open'));
+}
+
 // Light follows the cursor over skill and project cards.
 document.addEventListener('pointermove', e => {
   const c = e.target.closest('.skill, .project, .tool');
@@ -484,7 +555,7 @@ const spy = new IntersectionObserver(entries => entries.forEach(en => {
   const id = en.target.id;
   history.replaceState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
 }), {rootMargin: '-45% 0px -50% 0px'});
-['top', 'about', 'skills', 'tools', 'projects', 'contact'].forEach(id => spy.observe(document.getElementById(id)));
+['top', 'about', 'projects', 'skills', 'contact'].forEach(id => spy.observe(document.getElementById(id)));
 </script>
 </body>
 </html>

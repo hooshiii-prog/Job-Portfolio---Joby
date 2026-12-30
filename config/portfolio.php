@@ -1,10 +1,11 @@
 <?php
+// Edit everything about your portfolio here. No other file needs touching for content.
 return [
-    'name'    => 'Joby Dee',        
-    'title'   => 'Web Developer & Technology Enthusiast',
-    'tagline' => 'Aspiring IT Professional | Web Developer | Data Enthusiast',
-    'about'   => "I'm a BSIT student specializing in Systems Development, passionate about building web applications, managing databases, organizing information, and exploring technology-driven solutions. I enjoy learning new tools and using AI-assisted technologies to improve my productivity and development workflow.",
-    'photo'   => 'images/jube.png',         // transparent PNG saved in public/images/
+    'name'    => 'Joby Dee Work',              // TODO: your full name
+    'title'   => 'Full-stack developer',
+    'tagline' => 'I build web apps with Laravel and React, from database to interface.',
+    'about'   => 'Write 2–3 sentences about yourself here: where you studied, what you enjoy building, and what kind of work you are open to.',
+    'photo'   => 'images/profile.png',         // transparent PNG saved in public/images/
 
     // Phones and tablets show the same layout as the desktop, scaled to fit.
     // This is the smallest text size (in px) the page scales down to. Bigger = easier to read on a phone, but a bit more squeezed.
@@ -15,6 +16,13 @@ return [
     // With true, visitors who turned reduce motion on get a calm, animation-free page.
     'respect_reduced_motion' => false,
 
+    // Replace YOUR-USERNAME / YOUR-PROFILE with your real links. Buttons stay hidden until you do.
+    'github'   => 'https://github.com/YOUR-USERNAME',
+    'linkedin' => 'https://www.linkedin.com/in/YOUR-PROFILE',
+
+    // Your resume as a PDF. Save it in public/resume/ (create the folder). The "Download Resume" button appears once the file exists.
+    'resume'   => 'resume/resume.pdf',
+
     // Contact form messages are sent here. This address is NOT shown on the website.
     'email'   => 'jobydeework@gmail.com',
 
@@ -24,40 +32,56 @@ return [
     // Footer text. :year and :name are filled in automatically.
     'footer'  => ['left' => '© :year :name. All rights reserved.', 'right' => 'Built with Laravel'],
 
-    'skills' => [
-        ['name' => 'Laravel',    'icons' => ['laravel'],        'level' => 55],
-        ['name' => 'React',      'icons' => ['react'],          'level' => 65],
-        ['name' => 'PHP',        'icons' => ['php'],            'level' => 85], 
-        ['name' => 'HTML / CSS', 'icons' => ['html5', 'css3'],  'level' => 90],
-        ['name' => 'Java',       'icons' => ['java'],           'level' => 60],
-        ['name' => 'JavaScript', 'icons' => ['javascript'],     'level' => 60],
-        ['name' => 'SQL',        'icons' => ['mysql'],          'level' => 80],
-        ['name' => 'Python',     'icons' => ['python'],         'level' => 70],
-        ['name' => 'WordPress',  'icons' => ['wordpress'],      'level' => 95],
-    ],
-
-    // Tools: logo cards, no percentages. Use 'devicon' => name (devicon.dev) or 'simple' => name (simpleicons.org).
-    'tools' => [
-        ['name' => 'Node.js',   'devicon' => 'nodejs'],
-        ['name' => 'Vite',      'devicon' => 'vitejs'],
-        ['name' => 'Electron',  'devicon' => 'electron'],
-        ['name' => 'Bootstrap', 'devicon' => 'bootstrap'],
-        ['name' => 'SQLite',    'devicon' => 'sqlite'],
-        ['name' => 'MySQL',     'devicon' => 'mysql'],
-        ['name' => 'Composer',  'devicon' => 'composer'],
-        ['name' => 'GitHub',    'devicon' => 'github'],
-        ['name' => 'VS Code',   'devicon' => 'vscode'],
-        ['name' => 'Postman',   'devicon' => 'postman'],
+    // Technical Skills & Tools: one card per item, grouped by category.
+    // Logos: 'devicon' => name (devicon.dev; add 'variant' => 'plain' if there is no "original"),
+    //        'simple'  => name (simpleicons.org), or 'text' => 'SQL' to show text instead of a logo.
+    'skill_groups' => [
+        ['name' => 'Languages', 'items' => [
+            ['name' => 'PHP',        'devicon' => 'php'],
+            ['name' => 'JavaScript', 'devicon' => 'javascript'],
+            ['name' => 'Python',     'devicon' => 'python'],
+            ['name' => 'Java',       'devicon' => 'java'],
+            ['name' => 'C',          'devicon' => 'c'],
+        ]],
+        ['name' => 'Frontend', 'items' => [
+            ['name' => 'HTML',      'devicon' => 'html5'],
+            ['name' => 'CSS',       'devicon' => 'css3'],
+            ['name' => 'React',     'devicon' => 'react'],
+            ['name' => 'Bootstrap', 'devicon' => 'bootstrap'],
+        ]],
+        ['name' => 'Backend', 'items' => [
+            ['name' => 'Laravel', 'devicon' => 'laravel'],
+            ['name' => 'Django',  'devicon' => 'django', 'variant' => 'plain'],
+            ['name' => 'Node.js', 'devicon' => 'nodejs'],
+        ]],
+        ['name' => 'Database', 'items' => [
+            ['name' => 'MySQL',  'devicon' => 'mysql'],
+            ['name' => 'SQLite', 'devicon' => 'sqlite'],
+            ['name' => 'SQL',    'text' => 'SQL'],
+        ]],
+        ['name' => 'Development Tools', 'items' => [
+            ['name' => 'GitHub',   'devicon' => 'github'],
+            ['name' => 'VS Code',  'devicon' => 'vscode'],
+            ['name' => 'Postman',  'devicon' => 'postman'],
+            ['name' => 'Composer', 'devicon' => 'composer'],
+            ['name' => 'Vite',     'devicon' => 'vitejs'],
+        ]],
+        ['name' => 'CMS', 'items' => [
+            ['name' => 'WordPress', 'devicon' => 'wordpress'],
+        ]],
+        ['name' => 'Desktop App Development', 'items' => [
+            ['name' => 'Electron', 'devicon' => 'electron'],
+        ]],
     ],
 
     'ai_note'  => 'I use AI tools to speed up drafting and debugging. I review, test and understand everything I ship.',
     'ai_tools' => [
         ['name' => 'Claude',         'simple' => 'claude'],
         ['name' => 'ChatGPT',        'simple' => 'openai'],
-        ['name' => 'OpenAI',         'simple' => 'openai'],
         ['name' => 'GitHub Copilot', 'simple' => 'githubcopilot'],
     ],
 
+    // github: the repository link shown as a "GitHub repo" button (card and popup). Replace YOUR-USERNAME.
     // type:     'web' (browser frame) | 'mobile' (phone frame) | 'desktop' (app window frame)
     // status:   optional badge, e.g. 'In progress'
     // image:    screenshot shown on the card (public/images/projects/)
@@ -69,6 +93,7 @@ return [
             'title' => 'ProtektaBite Clinic Management', 'type' => 'desktop',
             'description' => 'Windows desktop app for an animal bite treatment center: patient records, bite cases, vaccination schedules, appointments, internal messages and reports.',
             'image' => 'images/projects/protektabite-dashboard.png',
+            'github' => 'https://github.com/YOUR-USERNAME/protektabite',
             'stack' => ['Electron', 'React', 'Vite', 'JavaScript'],
             'features' => [
                 'Staff login with hashed passwords and a password change option',
@@ -94,6 +119,7 @@ return [
             'title' => 'Lost and Found Management System', 'type' => 'web',
             'description' => 'Django web app where people post lost items with photos, location and contact details, then browse listings and open full item pages.',
             'image' => 'images/projects/lostfound-home.png',
+            'github' => 'https://github.com/YOUR-USERNAME/lost-and-found',
             'stack' => ['Python', 'Django', 'SQLite', 'Bootstrap'],
             'features' => [
                 'Post an item with a title, description, location, contact details and an optional photo',
@@ -113,6 +139,7 @@ return [
             'title' => 'CLSU QAO Audit & Compliance System', 'type' => 'web', 'status' => 'In progress',
             'description' => 'Management system for the Quality Assurance Office of Central Luzon State University: audit scheduling, evidence uploads, findings and corrective actions, role-based access and a tamper-evident audit trail.',
             'image' => 'images/projects/clsu-qao-dashboard.png',
+            'github' => 'https://github.com/YOUR-USERNAME/clsu-qao',
             'stack' => ['React', 'Node.js', 'SQLite', 'JWT'],
             'features' => [
                 'Three roles (Administrator, Auditor, Document Controller) enforced on the server for every request',
